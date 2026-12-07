@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# 数据库（成绩数据不入库，保持仓库干净）
+backend/scores.db
+backend/*.db-journal
+
+# 系统 & 编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# 演示素材
+demo/*.mp4
