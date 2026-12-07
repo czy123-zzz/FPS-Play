@@ -45,7 +45,7 @@ const camera = new THREE.PerspectiveCamera(
 scene.add(camera);
 resizeToCanvas();
 
-const world = buildWorld(scene);
+const world = buildWorld(scene, camera);
 const player = new Player(camera);
 const fx = new FxManager(scene, camera);
 const weapon = new Weapon(camera, scene, fx);

@@ -73,15 +73,20 @@ const ringFrag = /* glsl */ `
   }
 `;
 
-export function buildWorld(scene) {
+export function buildWorld(scene, camera) {
   const updatables = [];
   const colliders = [];
 
   // ---------- 天空 ----------
   const skyMat = createSkyMaterial();
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 24), skyMat);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 32), skyMat);
+  sky.frustumCulled = false;
   scene.add(sky);
-  updatables.push((t) => { skyMat.uniforms.uTime.value = t; });
+  // 天穹跟着相机走，避免玩家移动后看到球体接缝
+  updatables.push((t) => {
+    skyMat.uniforms.uTime.value = t;
+    if (camera) sky.position.copy(camera.position);
+  });
 
   // ---------- 地面 ----------
   const groundMat = createGroundMaterial();
