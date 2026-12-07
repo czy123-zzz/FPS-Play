@@ -1,0 +1,460 @@
+/* ================= 基础 ================= */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #04060d;
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  color: #e8f1ff;
+  user-select: none;
+}
+
+#game {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  cursor: none;
+}
+
+.hidden { display: none !important; }
+
+/* ================= HUD ================= */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-corner { position: absolute; }
+
+.top-left { top: 28px; left: 34px; }
+.top-right { top: 28px; right: 34px; text-align: right; }
+.bottom-left { left: 34px; bottom: 30px; }
+.bottom-right { right: 34px; bottom: 26px; display: flex; align-items: baseline; gap: 6px; }
+
+.stat-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+.stat-label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #5f7ea8;
+  min-width: 52px;
+}
+.stat-value {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #d9f3ff;
+  text-shadow: 0 0 14px rgba(56, 232, 255, 0.55);
+  line-height: 1.05;
+}
+.stat-value.small { font-size: 18px; color: #8fd8ff; }
+
+/* 连杀 */
+.combo {
+  font-size: 34px;
+  font-weight: 800;
+  color: #ff5c8a;
+  text-shadow: 0 0 18px rgba(255, 46, 123, 0.65);
+  line-height: 1;
+  transition: transform 0.12s ease-out;
+}
+.combo.pop { transform: scale(1.25); }
+.combo-label {
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #6d4a63;
+  margin-top: 4px;
+}
+
+/* ================= 准星 ================= */
+#crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+}
+
+.ch {
+  position: absolute;
+  background: rgba(180, 240, 255, 0.85);
+  box-shadow: 0 0 6px rgba(56, 232, 255, 0.9);
+  transition: transform 0.08s ease-out;
+}
+.ch-t { left: 50%; top: 0; width: 2px; height: 9px; margin-left: -1px; }
+.ch-b { left: 50%; bottom: 0; width: 2px; height: 9px; margin-left: -1px; }
+.ch-l { top: 50%; left: 0; height: 2px; width: 9px; margin-top: -1px; }
+.ch-r { top: 50%; right: 0; height: 2px; width: 9px; margin-top: -1px; }
+
+#ch-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(120, 240, 255, 1);
+}
+
+/* 命中反馈 */
+#hitmarker {
+  position: absolute;
+  inset: 0;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+#hitmarker line {
+  stroke: #ff4d6d;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+#hitmarker.show { opacity: 1; }
+#hitmarker.kill line { stroke: #ffb03a; stroke-width: 3.5; }
+
+/* ================= 血量 ================= */
+.hp-label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #5f7ea8;
+  margin-bottom: 6px;
+}
+.hp-bar-wrap {
+  width: 260px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(120, 200, 255, 0.22);
+  transform: skewX(-18deg);
+  overflow: hidden;
+}
+.hp-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #21d0ff, #3affc4);
+  box-shadow: 0 0 16px rgba(58, 255, 196, 0.6);
+  transition: width 0.18s ease-out, background 0.3s;
+}
+.hp-bar.mid { background: linear-gradient(90deg, #ffb62e, #ff7a2e); }
+.hp-bar.low { background: linear-gradient(90deg, #ff2e4d, #ff6b3d); }
+.hp-text {
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #86a9cc;
+}
+
+/* ================= 弹药 ================= */
+.ammo-current {
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 0 20px rgba(56, 232, 255, 0.7);
+}
+.ammo-current.empty { color: #ff4d6d; text-shadow: 0 0 20px rgba(255, 46, 109, 0.7); }
+.ammo-sep { font-size: 22px; color: #40587a; }
+.ammo-max { font-size: 20px; color: #6c89ad; }
+
+.reload-hint {
+  position: absolute;
+  right: 0;
+  bottom: -22px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #7f9dc0;
+  opacity: 0;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.reload-hint.show { opacity: 1; }
+.reload-hint.reloading { color: #ffc247; }
+
+/* ================= 波次横幅 ================= */
+.wave-banner {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  transform: translate(-50%, 0);
+  font-size: 26px;
+  letter-spacing: 10px;
+  font-weight: 700;
+  color: #ff6b8f;
+  text-shadow: 0 0 24px rgba(255, 46, 123, 0.8);
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  white-space: nowrap;
+}
+.wave-banner.show {
+  opacity: 1;
+  transform: translate(-50%, -10px);
+}
+
+/* ================= 击杀播报 ================= */
+.kill-feed {
+  position: absolute;
+  right: 34px;
+  top: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.feed-item {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: #ffb3c4;
+  background: rgba(20, 8, 18, 0.5);
+  border-right: 2px solid #ff2e7b;
+  padding: 3px 10px;
+  animation: feedIn 0.25s ease-out;
+  transition: opacity 0.4s;
+}
+@keyframes feedIn {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ================= 受伤红屏 ================= */
+.damage-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center,
+    rgba(255, 0, 40, 0) 40%,
+    rgba(255, 0, 40, 0.35) 78%,
+    rgba(180, 0, 30, 0.75) 100%);
+  transition: opacity 0.25s ease-out;
+}
+
+/* ================= 全屏面板 ================= */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(30, 20, 60, 0.55), rgba(3, 4, 10, 0.92) 70%),
+    rgba(2, 3, 8, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.screen-inner {
+  width: min(680px, 88vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  text-align: center;
+  padding: 20px;
+}
+
+.title {
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  line-height: 1;
+  color: #eaf7ff;
+  text-shadow: 0 0 30px rgba(56, 232, 255, 0.55);
+}
+.title span {
+  display: block;
+  color: #ff2e7b;
+  text-shadow: 0 0 34px rgba(255, 46, 123, 0.75);
+}
+
+.title-sm {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  margin-bottom: 22px;
+  color: #eaf7ff;
+}
+.title-sm.danger { color: #ff4d6d; text-shadow: 0 0 26px rgba(255, 46, 109, 0.6); }
+
+.subtitle {
+  margin: 18px 0 30px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #6f8cad;
+}
+
+/* 按键说明 */
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 18px;
+  margin-bottom: 30px;
+}
+.key-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #8aa6c6;
+  justify-content: center;
+}
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 3px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  color: #cfe8ff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(120, 200, 255, 0.25);
+  border-radius: 4px;
+}
+
+/* 名字输入 */
+.name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.name-row label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #6f8cad;
+}
+.name-row input {
+  width: 180px;
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: #eaf7ff;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(120, 200, 255, 0.25);
+  border-radius: 6px;
+  outline: none;
+  text-align: center;
+}
+.name-row input:focus {
+  border-color: rgba(56, 232, 255, 0.65);
+  box-shadow: 0 0 16px rgba(56, 232, 255, 0.25);
+}
+
+/* 按钮 */
+.btn-primary,
+.btn-ghost {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto 12px;
+  padding: 14px 24px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  transition: all 0.18s ease;
+}
+.btn-primary {
+  color: #041018;
+  background: linear-gradient(100deg, #38e8ff, #4affc2);
+  box-shadow: 0 0 26px rgba(56, 232, 255, 0.35);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 40px rgba(56, 232, 255, 0.6);
+}
+.btn-ghost {
+  color: #9fb8d4;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(120, 200, 255, 0.22);
+}
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.09); color: #dceeff; }
+
+.tip {
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #4e6683;
+}
+
+.backend-status {
+  margin-top: 16px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #4e6683;
+}
+.backend-status.online { color: #4affc2; }
+.backend-status.offline { color: #ffb62e; }
+
+/* ================= 结算 ================= */
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.result-item {
+  padding: 14px 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(120, 200, 255, 0.14);
+  border-radius: 6px;
+}
+.result-item span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #6f8cad;
+  margin-bottom: 6px;
+}
+.result-item b {
+  font-size: 24px;
+  color: #eaf7ff;
+  text-shadow: 0 0 16px rgba(56, 232, 255, 0.4);
+}
+
+.submit-status {
+  min-height: 18px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: #6f8cad;
+}
+.submit-status.ok { color: #4affc2; }
+.submit-status.warn { color: #ffb62e; }
+
+/* ================= 排行榜 ================= */
+.leader-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 22px;
+  font-size: 13px;
+}
+.leader-table th {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 400;
+  color: #5f7ea8;
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(120, 200, 255, 0.16);
+}
+.leader-table td {
+  padding: 9px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #c5ddf3;
+}
+.leader-table tr.me td { color: #4affc2; }
+.leader-table td:nth-child(1) { color: #5f7ea8; width: 40px; }
+.leader-table td:nth-child(3) { font-weight: 700; color: #eaf7ff; }

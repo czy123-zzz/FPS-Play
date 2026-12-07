@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEON PURGE · 第一人称 Shader 射击</title>
+<link rel="stylesheet" href="./css/style.css" />
+<!-- three.js 已下载到本地，断网也能跑；想用 CDN 就换回 https 链接 -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <!-- 左上：分数 / 波次 -->
+    <div class="hud-corner top-left">
+      <div class="stat-row"><span class="stat-label">SCORE</span><span id="hud-score" class="stat-value">0</span></div>
+      <div class="stat-row"><span class="stat-label">WAVE</span><span id="hud-wave" class="stat-value small">1</span></div>
+      <div class="stat-row"><span class="stat-label">KILLS</span><span id="hud-kills" class="stat-value small">0</span></div>
+    </div>
+
+    <!-- 右上：连杀 -->
+    <div class="hud-corner top-right">
+      <div id="hud-combo" class="combo">×1</div>
+      <div id="hud-combo-label" class="combo-label">COMBO</div>
+    </div>
+
+    <!-- 准星 -->
+    <div id="crosshair">
+      <span class="ch ch-t"></span>
+      <span class="ch ch-b"></span>
+      <span class="ch ch-l"></span>
+      <span class="ch ch-r"></span>
+      <span id="ch-dot"></span>
+      <svg id="hitmarker" viewBox="0 0 40 40">
+        <line x1="6" y1="6" x2="14" y2="14"></line>
+        <line x1="34" y1="6" x2="26" y2="14"></line>
+        <line x1="6" y1="34" x2="14" y2="26"></line>
+        <line x1="34" y1="34" x2="26" y2="26"></line>
+      </svg>
+    </div>
+
+    <!-- 左下：血量 -->
+    <div class="hud-corner bottom-left">
+      <div class="hp-label">HP</div>
+      <div class="hp-bar-wrap">
+        <div id="hp-bar" class="hp-bar"></div>
+      </div>
+      <div id="hp-text" class="hp-text">100</div>
+    </div>
+
+    <!-- 右下：弹药 -->
+    <div class="hud-corner bottom-right">
+      <div id="ammo-current" class="ammo-current">30</div>
+      <div class="ammo-sep">/</div>
+      <div id="ammo-max" class="ammo-max">30</div>
+      <div id="reload-hint" class="reload-hint">按 R 换弹</div>
+    </div>
+
+    <!-- 顶部中央：波次提示 -->
+    <div id="wave-banner" class="wave-banner"></div>
+
+    <!-- 击杀播报 -->
+    <div id="kill-feed" class="kill-feed"></div>
+
+    <!-- 受伤 / 低血量红屏 -->
+    <div id="damage-vignette" class="damage-vignette"></div>
+  </div>
+
+  <!-- ================= 开始界面 ================= -->
+  <div id="screen-start" class="screen">
+    <div class="screen-inner">
+      <h1 class="title">NEON<span>PURGE</span></h1>
+      <p class="subtitle">第一人称 Shader 射击 · 计算机图形学作业</p>
+
+      <div class="keys">
+        <div class="key-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>移动</span></div>
+        <div class="key-item"><kbd>鼠标</kbd><span>瞄准</span></div>
+        <div class="key-item"><kbd>左键</kbd><span>射击</span></div>
+        <div class="key-item"><kbd>R</kbd><span>换弹</span></div>
+        <div class="key-item"><kbd>Shift</kbd><span>冲刺</span></div>
+        <div class="key-item"><kbd>Esc</kbd><span>暂停</span></div>
+      </div>
+
+      <div class="name-row">
+        <label for="player-name">你的名字</label>
+        <input id="player-name" type="text" maxlength="12" placeholder="PLAYER" value="" />
+      </div>
+
+      <button id="btn-start" class="btn-primary">点击开始</button>
+      <p class="tip">开始后鼠标会被锁定，按 Esc 可以退出锁定</p>
+      <div id="backend-status" class="backend-status">检测后端中…</div>
+    </div>
+  </div>
+
+  <!-- ================= 暂停界面 ================= -->
+  <div id="screen-pause" class="screen hidden">
+    <div class="screen-inner">
+      <h2 class="title-sm">已暂停</h2>
+      <button id="btn-resume" class="btn-primary">继续游戏</button>
+      <button id="btn-quit" class="btn-ghost">放弃本局</button>
+    </div>
+  </div>
+
+  <!-- ================= 结算界面 ================= -->
+  <div id="screen-over" class="screen hidden">
+    <div class="screen-inner">
+      <h2 class="title-sm danger">你被击倒了</h2>
+      <div class="result-grid">
+        <div class="result-item"><span>得分</span><b id="res-score">0</b></div>
+        <div class="result-item"><span>波次</span><b id="res-wave">1</b></div>
+        <div class="result-item"><span>击杀</span><b id="res-kills">0</b></div>
+        <div class="result-item"><span>命中率</span><b id="res-acc">0%</b></div>
+        <div class="result-item"><span>最高连杀</span><b id="res-combo">0</b></div>
+        <div class="result-item"><span>存活</span><b id="res-time">0s</b></div>
+      </div>
+      <div id="submit-status" class="submit-status"></div>
+      <button id="btn-restart" class="btn-primary">再来一局</button>
+      <button id="btn-leaderboard" class="btn-ghost">查看排行榜</button>
+    </div>
+  </div>
+
+  <!-- ================= 排行榜 ================= -->
+  <div id="screen-leader" class="screen hidden">
+    <div class="screen-inner">
+      <h2 class="title-sm">排行榜 TOP 10</h2>
+      <div id="leader-status" class="submit-status"></div>
+      <table class="leader-table">
+        <thead><tr><th>#</th><th>玩家</th><th>得分</th><th>波次</th><th>命中率</th></tr></thead>
+        <tbody id="leader-body"></tbody>
+      </table>
+      <button id="btn-leader-back" class="btn-ghost">返回</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
