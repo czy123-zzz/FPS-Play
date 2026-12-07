@@ -18,3 +18,8 @@ Thumbs.db
 
 # 演示素材
 demo/*.mp4
+
+# 运行期临时文件
+.tmp-tool-results/
+.fuse*
+backend/.fuse*
